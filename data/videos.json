@@ -75,16 +75,18 @@
       "ratio": ""
     },
     {
-      "id": "JNaXiFeHTo8",
-      "title": "Doove Care Groep",
-      "role": "Foley, Sound Design",
-      "year": "2021",
+      "id": "iv1MNyRmyMU",
+      "title": "Don't Disturb Together",
+      "role": "Sound Design, Voice Directing, Mixing",
+      "year": "2026",
       "primary": false,
+      "hidden": false,
       "poster": true,
-      "thumb": "assets/ukrainian-ads-doove.png",
-      "thumbClass": "video-thumb--ua-doove",
-      "thumbW": 1024,
-      "thumbH": 576
+      "thumb": "assets/image_2026-12-25_07-35-44.png",
+      "thumbClass": "",
+      "thumbW": 480,
+      "thumbH": 360,
+      "ratio": ""
     },
     {
       "id": "_Q3TJ1-nyLQ",
@@ -123,20 +125,32 @@
       "thumbH": 576
     },
     {
-      "id": "MLxF1BjOEYo",
-      "title": "BoxingJungle Ad",
-      "role": "Music Composing and Sound Design",
+      "id": "JNaXiFeHTo8",
+      "title": "Doove Care Groep",
+      "role": "Foley, Sound Design",
       "year": "2021",
       "primary": false,
       "poster": true,
-      "thumb": "assets/ukrainian-ads-boxing-jungle-2.png",
-      "thumbClass": "video-thumb--ua-boxing",
+      "thumb": "assets/ukrainian-ads-doove.png",
+      "thumbClass": "video-thumb--ua-doove",
       "thumbW": 1024,
       "thumbH": 576
     },
     {
       "id": "h_3z2kD1c8Q",
       "title": "The Vikings - part 1",
+      "role": "FMOD Implementation Presentation",
+      "year": "2020",
+      "primary": false,
+      "poster": false,
+      "thumb": null,
+      "thumbClass": "",
+      "thumbW": 480,
+      "thumbH": 360
+    },
+    {
+      "id": "dK0Z-Dq3xBw",
+      "title": "The Vikings - part 3",
       "role": "FMOD Implementation Presentation",
       "year": "2020",
       "primary": false,
@@ -159,16 +173,16 @@
       "thumbH": 360
     },
     {
-      "id": "dK0Z-Dq3xBw",
-      "title": "The Vikings - part 3",
-      "role": "FMOD Implementation Presentation",
-      "year": "2020",
+      "id": "MLxF1BjOEYo",
+      "title": "BoxingJungle Ad",
+      "role": "Music Composing and Sound Design",
+      "year": "2021",
       "primary": false,
-      "poster": false,
-      "thumb": null,
-      "thumbClass": "",
-      "thumbW": 480,
-      "thumbH": 360
+      "poster": true,
+      "thumb": "assets/ukrainian-ads-boxing-jungle-2.png",
+      "thumbClass": "video-thumb--ua-boxing",
+      "thumbW": 1024,
+      "thumbH": 576
     }
   ]
 }
