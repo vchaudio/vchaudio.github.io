@@ -417,6 +417,13 @@
           if (res && res.content) file.sha = res.content.sha;
           state.dirty[col.id] = false;
           refreshDirtyDots();
+          if (col.id === "site") {
+            return syncIndexOgBlock(file.obj).then(function () {
+              toast("Saved. GitHub Pages will rebuild shortly.", "success");
+            }, function (err) {
+              toast("Site saved, but link-preview tags sync failed: " + (err.message || err), "error");
+            });
+          }
           toast("Saved. GitHub Pages will rebuild shortly.", "success");
         })
         .catch(function (err) {
@@ -435,6 +442,48 @@
     } else {
       doSave();
     }
+  }
+
+  var OG_BLOCK_START = "<!-- vch:og:start -->";
+  var OG_BLOCK_END = "<!-- vch:og:end -->";
+
+  function escapeAttrValue(v) {
+    return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function ogAbsoluteUrl(base, src) {
+    if (!src) return "";
+    if (/^https?:\/\//i.test(src)) return src;
+    var b = base && String(base).trim() ? String(base).trim() : "https://vchaudio.com/";
+    if (b.charAt(b.length - 1) !== "/") b += "/";
+    try { return new URL(src, b).href; } catch (e) { return src; }
+  }
+
+  function buildOgBlock(siteObj) {
+    var m = (siteObj && siteObj.meta) || {};
+    var base = (m.ogUrl && String(m.ogUrl).trim()) || "https://vchaudio.com/";
+    var lines = [];
+    lines.push('<meta property="og:type" content="website" />');
+    if (m.siteName) lines.push('<meta property="og:site_name" content="' + escapeAttrValue(m.siteName) + '" />');
+    lines.push('<meta property="og:title" content="' + escapeAttrValue(m.ogTitle || m.title || "") + '" />');
+    lines.push('<meta property="og:description" content="' + escapeAttrValue(m.ogDescription || m.description || "") + '" />');
+    lines.push('<meta property="og:url" content="' + escapeAttrValue(base) + '" />');
+    if (m.ogImage) lines.push('<meta property="og:image" content="' + escapeAttrValue(ogAbsoluteUrl(base, m.ogImage)) + '" />');
+    lines.push('<meta name="twitter:card" content="' + (m.twitterCard === "summary" ? "summary" : "summary_large_image") + '" />');
+    if (m.twitterSite) lines.push('<meta name="twitter:site" content="' + escapeAttrValue(m.twitterSite) + '" />');
+    return "\n    " + lines.join("\n    ") + "\n    ";
+  }
+
+  function syncIndexOgBlock(siteObj) {
+    var block = buildOgBlock(siteObj);
+    return getContents("index.html").then(function (r) {
+      if (r.missing || !r.content) throw new Error("index.html not found");
+      var i = r.content.indexOf(OG_BLOCK_START);
+      var j = r.content.indexOf(OG_BLOCK_END);
+      if (i < 0 || j < 0 || j < i) throw new Error("OG markers not found in index.html");
+      var updated = r.content.slice(0, i + OG_BLOCK_START.length) + block + r.content.slice(j);
+      return putContents("index.html", updated, r.sha, "admin: sync link preview tags in index.html");
+    });
   }
 
   /* ============================== field components ============================== */
@@ -674,6 +723,12 @@
     upBtn.addEventListener("click", function () { fileInput.click(); });
     fileInput.addEventListener("change", function () {
       if (!fileInput.files || !fileInput.files.length) return;
+      if (!state.authenticated || !state.config) {
+        toast("Sign in to upload images.", "error");
+        showLogin();
+        fileInput.value = "";
+        return;
+      }
       upBtn.disabled = true; upBtn.textContent = "Uploading…";
       uploadAsset(fileInput.files[0])
         .then(function (path) {
@@ -802,6 +857,16 @@
     root.appendChild(section("Branding & meta", [
       fieldText("Page title", s.meta && s.meta.title, function (v) { ensure(s, "meta").title = v; onDirty(); }, { full: true }),
       fieldTextarea("Meta description", s.meta && s.meta.description, function (v) { ensure(s, "meta").description = v; onDirty(); }),
+      fieldText("Site name (og:site_name)", s.meta && s.meta.siteName, function (v) { ensure(s, "meta").siteName = v; onDirty(); }),
+      fieldText("Link preview title (og:title — empty = page title)", s.meta && s.meta.ogTitle, function (v) { ensure(s, "meta").ogTitle = v; onDirty(); }, { full: true }),
+      fieldTextarea("Link preview description (og:description — empty = meta description)", s.meta && s.meta.ogDescription, function (v) { ensure(s, "meta").ogDescription = v; onDirty(); }),
+      fieldImage("Link preview image (og:image — 1200×630 recommended)", s.meta && s.meta.ogImage, function (v) { ensure(s, "meta").ogImage = v; onDirty(); }),
+      fieldText("Canonical URL (og:url)", s.meta && s.meta.ogUrl, function (v) { ensure(s, "meta").ogUrl = v; onDirty(); }, { full: true, type: "url" }),
+      fieldSelect("Twitter/X card style", (s.meta && s.meta.twitterCard) || "summary_large_image", [
+        { value: "summary_large_image", label: "Large image (summary_large_image)" },
+        { value: "summary", label: "Small thumbnail (summary)" }
+      ], function (v) { ensure(s, "meta").twitterCard = v; onDirty(); }),
+      fieldText("Twitter/X handle (twitter:site — optional)", s.meta && s.meta.twitterSite, function (v) { ensure(s, "meta").twitterSite = v; onDirty(); }, { placeholder: "@vchaudio" }),
       fieldImage("Brand mark (header logo)", s.brand && s.brand.mark, function (v) { ensure(s, "brand").mark = v; onDirty(); }),
       fieldText("Brand word", s.brand && s.brand.word, function (v) { ensure(s, "brand").word = v; onDirty(); }),
       fieldImage("Hero logo", s.brand && s.brand.logo, function (v) { ensure(s, "brand").logo = v; onDirty(); }),

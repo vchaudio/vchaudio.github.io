@@ -139,6 +139,36 @@
     });
   }
 
+  /* ---------- link preview (Open Graph / Twitter) ---------- */
+  function ensureMetaTag(attr, value, content) {
+    var tag = document.head.querySelector("meta[" + attr + '="' + value + '"]');
+    if (!tag) {
+      tag = document.createElement("meta");
+      tag.setAttribute(attr, value);
+      document.head.appendChild(tag);
+    }
+    if (content != null && content !== "") tag.setAttribute("content", content);
+    return tag;
+  }
+  function ogAbsoluteUrl(base, src) {
+    if (!src) return "";
+    if (/^https?:\/\//i.test(src)) return src;
+    var b = base && String(base).trim() ? String(base).trim() : "https://vchaudio.com/";
+    if (b.charAt(b.length - 1) !== "/") b += "/";
+    try { return new URL(src, b).href; } catch (e) { return src; }
+  }
+  function applyOgMeta(meta) {
+    var base = meta.ogUrl || "https://vchaudio.com/";
+    ensureMetaTag("property", "og:type", "website");
+    if (meta.siteName) ensureMetaTag("property", "og:site_name", meta.siteName);
+    ensureMetaTag("property", "og:title", meta.ogTitle || meta.title);
+    ensureMetaTag("property", "og:description", meta.ogDescription || meta.description);
+    ensureMetaTag("property", "og:url", base);
+    if (meta.ogImage) ensureMetaTag("property", "og:image", ogAbsoluteUrl(base, meta.ogImage));
+    ensureMetaTag("name", "twitter:card", meta.twitterCard === "summary" ? "summary" : "summary_large_image");
+    if (meta.twitterSite) ensureMetaTag("name", "twitter:site", meta.twitterSite);
+  }
+
   /* ---------- homepage rendering ---------- */
   function renderHome(data) {
     var site = data.site;
@@ -146,6 +176,7 @@
     document.title = site.meta.title;
     var desc = document.querySelector('meta[name="description"]');
     if (desc) desc.setAttribute("content", site.meta.description);
+    applyOgMeta(site.meta || {});
 
     /* brand mark in header */
     var brandMark = document.querySelector(".brand-vch-mark");
