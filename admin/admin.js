@@ -474,6 +474,11 @@
     return "\n    " + lines.join("\n    ") + "\n    ";
   }
 
+  function syncDescriptionTag(html, description) {
+    var tag = '<meta name="description" content="' + escapeAttrValue(description) + '" />';
+    return html.replace(/<meta name="description" content="[^"]*" \/>/, tag);
+  }
+
   function syncIndexOgBlock(siteObj) {
     var block = buildOgBlock(siteObj);
     return getContents("index.html").then(function (r) {
@@ -482,6 +487,7 @@
       var j = r.content.indexOf(OG_BLOCK_END);
       if (i < 0 || j < 0 || j < i) throw new Error("OG markers not found in index.html");
       var updated = r.content.slice(0, i + OG_BLOCK_START.length) + block + r.content.slice(j);
+      updated = syncDescriptionTag(updated, (siteObj && siteObj.meta && siteObj.meta.description) || "");
       return putContents("index.html", updated, r.sha, "admin: sync link preview tags in index.html");
     });
   }
